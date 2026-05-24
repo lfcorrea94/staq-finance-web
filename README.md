@@ -1,4 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# staq-finance-web
+
+Frontend do **staq finance** — gestão financeira pessoal.
+
+Construído com Next.js 15 (App Router), TypeScript, Tailwind CSS v4, shadcn/ui, Zustand e Axios.
+
+## Pré-requisitos
+
+- Node.js 20+
+- API `staq-finance` rodando localmente (veja o repositório backend)
+
+## Instalação
+
+```bash
+npm install
+```
+
+## Configuração
+
+Copie o arquivo de exemplo e ajuste a URL da API:
+
+```bash
+cp .env.example .env.local
+```
+
+Edite `.env.local`:
+
+```env
+NEXT_PUBLIC_API_BASE_URL=http://localhost:5176
+```
+
+## Desenvolvimento
+
+```bash
+npm run dev
+```
+
+Abra [http://localhost:3000](http://localhost:3000) no navegador.
+
+## Build de produção
+
+```bash
+npm run build
+npm run start
+```
+
+---
 
 ## Getting Started
 
