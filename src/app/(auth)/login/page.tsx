@@ -51,7 +51,7 @@ export default function LoginPage() {
         body: JSON.stringify({ refreshToken: authResponse.refreshToken }),
       })
 
-      const me = await getMe()
+      const me = await getMe(authResponse.accessToken)
 
       setSession(authResponse.accessToken, {
         userId: me.userId,

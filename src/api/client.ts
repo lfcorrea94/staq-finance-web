@@ -2,7 +2,6 @@ import axios from "axios"
 import { useAuthStore } from "@/store/auth"
 
 const apiClient = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_BASE_URL,
   headers: {
     "Content-Type": "application/json",
   },
@@ -54,14 +53,11 @@ apiClient.interceptors.response.use(
 
         const { refreshToken } = await refreshRes.json() as { refreshToken: string }
 
-        const { data } = await axios.post<{
+        const { data } = await apiClient.post<{
           accessToken: string
           refreshToken: string
           expiresIn: number
-        }>(
-          `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/auth/refresh`,
-          { token: refreshToken }
-        )
+        }>("/api/proxy/auth/refresh", { token: refreshToken })
 
         useAuthStore.getState().setSession(
           data.accessToken,
