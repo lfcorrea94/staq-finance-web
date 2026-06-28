@@ -25,6 +25,12 @@ export default function Sidebar() {
         >
           Categorias
         </Link>
+        <Link
+          href="/transactions"
+          className="rounded-md px-3 py-2 text-sm font-medium hover:bg-muted transition-colors"
+        >
+          Lançamentos
+        </Link>
       </nav>
     </aside>
   )
