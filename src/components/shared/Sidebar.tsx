@@ -13,6 +13,18 @@ export default function Sidebar() {
         >
           Dashboard
         </Link>
+        <Link
+          href="/accounts"
+          className="rounded-md px-3 py-2 text-sm font-medium hover:bg-muted transition-colors"
+        >
+          Contas
+        </Link>
+        <Link
+          href="/categories"
+          className="rounded-md px-3 py-2 text-sm font-medium hover:bg-muted transition-colors"
+        >
+          Categorias
+        </Link>
       </nav>
     </aside>
   )
