@@ -5,6 +5,7 @@ import { AxiosError } from "axios"
 import { format } from "date-fns"
 import { toast } from "sonner"
 import { createCategory, getCategories } from "@/api/categories"
+import DataState from "@/components/shared/DataState"
 import NameForm, { type NameFormSubmitError } from "@/components/shared/NameForm"
 import { Button } from "@/components/ui/button"
 import {
@@ -88,6 +89,7 @@ export default function CategoriesPage() {
   }, [workspaceSlug])
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsLoading(true)
     void loadCategories()
   }, [loadCategories])
@@ -117,7 +119,9 @@ export default function CategoriesPage() {
       <Card>
         <CardHeader>
           <CardTitle>Categorias</CardTitle>
-          <CardDescription>Gerencie as categorias do seu workspace</CardDescription>
+          <CardDescription>
+            Organize categorias para melhorar filtros e análises financeiras.
+          </CardDescription>
           <CardAction>
             <Button onClick={() => setIsCreateDialogOpen(true)} disabled={!hasWorkspace}>
               Nova categoria
@@ -125,22 +129,39 @@ export default function CategoriesPage() {
           </CardAction>
         </CardHeader>
 
-        <CardContent>
+        <CardContent className="space-y-4">
           {isLoading && (
-            <p className="text-sm text-muted-foreground">Carregando categorias...</p>
+            <DataState
+              variant="loading"
+              title="Carregando categorias"
+              description="Sincronizando dados do workspace."
+            />
           )}
 
           {!isLoading && listError && (
-            <div className="flex items-center gap-3">
-              <p className="text-sm font-medium text-destructive">{listError}</p>
-              <Button variant="outline" size="sm" onClick={() => void loadCategories()}>
-                Tentar novamente
-              </Button>
-            </div>
+            <DataState
+              variant="error"
+              title="Falha ao carregar categorias"
+              description={listError}
+              action={
+                <Button variant="outline" size="sm" onClick={() => void loadCategories()}>
+                  Tentar novamente
+                </Button>
+              }
+            />
           )}
 
           {!isLoading && !listError && categories.length === 0 && (
-            <p className="text-sm text-muted-foreground">Nenhuma categoria cadastrada.</p>
+            <DataState
+              variant="empty"
+              title="Nenhuma categoria cadastrada"
+              description="Crie categorias para classificar lançamentos com mais precisão."
+              action={
+                <Button onClick={() => setIsCreateDialogOpen(true)} disabled={!hasWorkspace}>
+                  Criar categoria
+                </Button>
+              }
+            />
           )}
 
           {!isLoading && !listError && categories.length > 0 && (
@@ -154,8 +175,10 @@ export default function CategoriesPage() {
               <TableBody>
                 {categories.map((category) => (
                   <TableRow key={category.id}>
-                    <TableCell>{category.name}</TableCell>
-                    <TableCell>{format(new Date(category.createdAt), "dd/MM/yyyy HH:mm")}</TableCell>
+                    <TableCell className="font-medium">{category.name}</TableCell>
+                    <TableCell className="font-mono text-xs sm:text-sm">
+                      {format(new Date(category.createdAt), "dd/MM/yyyy HH:mm")}
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>

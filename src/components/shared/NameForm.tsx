@@ -86,14 +86,24 @@ export default function NameForm({ onSubmit, isLoading }: NameFormProps) {
   return (
     <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-4">
       {errors.root?.message && (
-        <p className="text-sm font-medium text-destructive">{errors.root.message}</p>
+        <p
+          role="alert"
+          className="rounded-lg border border-destructive/20 bg-destructive/10 px-3 py-2 text-sm font-medium text-destructive"
+        >
+          {errors.root.message}
+        </p>
       )}
 
       <div className="space-y-2">
         <Label htmlFor="name">Nome</Label>
         <Input id="name" type="text" autoFocus {...register("name")} />
+        <p className="text-xs text-muted-foreground">
+          Use um nome claro para facilitar identificação futura.
+        </p>
         {errors.name?.message && (
-          <p className="text-sm text-destructive">{errors.name.message}</p>
+          <p role="alert" className="text-sm text-destructive">
+            {errors.name.message}
+          </p>
         )}
       </div>
 

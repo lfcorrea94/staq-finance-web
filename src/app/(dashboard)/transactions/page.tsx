@@ -10,6 +10,7 @@ import { toast } from "sonner"
 import { getAccounts } from "@/api/accounts"
 import { getCategories } from "@/api/categories"
 import { createTransaction, getTransactions } from "@/api/transactions"
+import DataState from "@/components/shared/DataState"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -392,7 +393,15 @@ export default function TransactionsPage() {
         </CardHeader>
 
         <CardContent className="space-y-6">
-          <section className="space-y-3 rounded-lg border border-border p-3">
+          <section className="space-y-4 rounded-xl border border-border/80 bg-muted/30 p-4">
+            <div>
+              <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                Filtros
+              </p>
+              <p className="text-sm text-muted-foreground">
+                Ajuste o período e os critérios para enxergar exatamente o que precisa.
+              </p>
+            </div>
             <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-5">
               <div className="space-y-2">
                 <p className="text-sm font-medium">De</p>
@@ -427,11 +436,22 @@ export default function TransactionsPage() {
                 <Select
                   value={draftFilters.accountId}
                   onValueChange={(value) =>
-                    setDraftFilters((previous) => ({ ...previous, accountId: value }))
+                    setDraftFilters((previous) => ({
+                      ...previous,
+                      accountId: value ?? allFilterValue,
+                    }))
                   }
                 >
                   <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Todas as contas" />
+                    <SelectValue placeholder="Todas as contas">
+                      {(value) => {
+                        if (!value || value === allFilterValue) {
+                          return "Todas as contas"
+                        }
+
+                        return accountNameById.get(String(value)) ?? "Conta"
+                      }}
+                    </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value={allFilterValue}>Todas as contas</SelectItem>
@@ -449,11 +469,26 @@ export default function TransactionsPage() {
                 <Select
                   value={draftFilters.categoryId}
                   onValueChange={(value) =>
-                    setDraftFilters((previous) => ({ ...previous, categoryId: value }))
+                    setDraftFilters((previous) => ({
+                      ...previous,
+                      categoryId: value ?? allFilterValue,
+                    }))
                   }
                 >
                   <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Todas as categorias" />
+                    <SelectValue placeholder="Todas as categorias">
+                      {(value) => {
+                        if (!value || value === allFilterValue) {
+                          return "Todas as categorias"
+                        }
+
+                        if (value === uncategorizedFilterValue) {
+                          return "Sem categoria"
+                        }
+
+                        return categoryNameById.get(String(value)) ?? "Categoria"
+                      }}
+                    </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value={allFilterValue}>Todas as categorias</SelectItem>
@@ -472,11 +507,22 @@ export default function TransactionsPage() {
                 <Select
                   value={draftFilters.type}
                   onValueChange={(value) =>
-                    setDraftFilters((previous) => ({ ...previous, type: value }))
+                    setDraftFilters((previous) => ({
+                      ...previous,
+                      type: value ?? allFilterValue,
+                    }))
                   }
                 >
                   <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Todos" />
+                    <SelectValue placeholder="Todos">
+                      {(value) => {
+                        if (!value || value === allFilterValue) {
+                          return "Todos"
+                        }
+
+                        return value === "1" ? "Receita" : "Despesa"
+                      }}
+                    </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value={allFilterValue}>Todos</SelectItem>
@@ -505,33 +551,49 @@ export default function TransactionsPage() {
           </section>
 
           {isBootstrapping && (
-            <p className="text-sm text-muted-foreground">Carregando dependencias...</p>
+            <DataState
+              variant="loading"
+              title="Preparando filtros e dependências"
+              description="Carregando contas, categorias e parâmetros da tela."
+            />
           )}
 
           {!isBootstrapping && bootstrapError && (
-            <div className="flex items-center gap-3">
-              <p className="text-sm font-medium text-destructive">{bootstrapError}</p>
-              <Button variant="outline" size="sm" onClick={() => void loadDependencies()}>
-                Tentar novamente
-              </Button>
-            </div>
+            <DataState
+              variant="error"
+              title="Não foi possível iniciar a tela"
+              description={bootstrapError}
+              action={
+                <Button variant="outline" size="sm" onClick={() => void loadDependencies()}>
+                  Tentar novamente
+                </Button>
+              }
+            />
           )}
 
           {!isBootstrapping && !bootstrapError && isLoadingTransactions && (
-            <p className="text-sm text-muted-foreground">Carregando lançamentos...</p>
+            <DataState
+              variant="loading"
+              title="Carregando lançamentos"
+              description="Aplicando filtros e buscando resultados atualizados."
+            />
           )}
 
           {!isBootstrapping && !bootstrapError && !isLoadingTransactions && transactionsError && (
-            <div className="flex items-center gap-3">
-              <p className="text-sm font-medium text-destructive">{transactionsError}</p>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => void loadTransactions(appliedFilters)}
-              >
-                Tentar novamente
-              </Button>
-            </div>
+            <DataState
+              variant="error"
+              title="Falha ao carregar lançamentos"
+              description={transactionsError}
+              action={
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => void loadTransactions(appliedFilters)}
+                >
+                  Tentar novamente
+                </Button>
+              }
+            />
           )}
 
           {!isBootstrapping &&
@@ -539,7 +601,22 @@ export default function TransactionsPage() {
             !isLoadingTransactions &&
             !transactionsError &&
             transactions.length === 0 && (
-              <p className="text-sm text-muted-foreground">Nenhum lançamento encontrado.</p>
+              <DataState
+                variant="empty"
+                title="Nenhum lançamento encontrado"
+                description="Tente ajustar os filtros ou criar um novo lançamento."
+                action={
+                  <Button
+                    onClick={() => {
+                      resetCreateForm()
+                      setIsCreateDialogOpen(true)
+                    }}
+                    disabled={!hasWorkspace}
+                  >
+                    Novo lançamento
+                  </Button>
+                }
+              />
             )}
 
           {!isBootstrapping &&
@@ -566,7 +643,9 @@ export default function TransactionsPage() {
                     return (
                       <TableRow key={transaction.id}>
                         <TableCell>{formatTransactionDate(transaction.date)}</TableCell>
-                        <TableCell>{transaction.description}</TableCell>
+                        <TableCell className="max-w-52 truncate sm:max-w-none">
+                          {transaction.description}
+                        </TableCell>
                         <TableCell>{accountName}</TableCell>
                         <TableCell>
                           {transaction.categoryId ? (
@@ -576,21 +655,14 @@ export default function TransactionsPage() {
                           )}
                         </TableCell>
                         <TableCell>
-                          <Badge
-                            className={cn(
-                              "font-medium",
-                              isIncome
-                                ? "bg-emerald-100 text-emerald-700"
-                                : "bg-red-100 text-red-700"
-                            )}
-                          >
+                          <Badge variant={isIncome ? "success" : "destructive"}>
                             {isIncome ? "Receita" : "Despesa"}
                           </Badge>
                         </TableCell>
                         <TableCell
                           className={cn(
-                            "text-right font-medium",
-                            isIncome ? "text-emerald-600" : "text-destructive"
+                            "text-right font-mono text-sm font-semibold",
+                            isIncome ? "text-green-700" : "text-destructive"
                           )}
                         >
                           {formatCents(transaction.amountCents, workspaceCurrency)}
@@ -621,11 +693,16 @@ export default function TransactionsPage() {
           </DialogHeader>
 
           {isCreateDialogOpen && (
-            <form onSubmit={onSubmitCreateTransaction} className="space-y-4">
+            <form onSubmit={onSubmitCreateTransaction} className="space-y-5">
               <input type="hidden" {...register("amountCents", { valueAsNumber: true })} />
 
               {createError && (
-                <p className="text-sm font-medium text-destructive">{createError}</p>
+                <p
+                  role="alert"
+                  className="rounded-lg border border-destructive/20 bg-destructive/10 px-3 py-2 text-sm font-medium text-destructive"
+                >
+                  {createError}
+                </p>
               )}
 
               <div className="space-y-2">
@@ -634,9 +711,17 @@ export default function TransactionsPage() {
                   control={control}
                   name="accountId"
                   render={({ field }) => (
-                    <Select value={field.value || undefined} onValueChange={field.onChange}>
+                    <Select value={field.value || null} onValueChange={field.onChange}>
                       <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Selecione uma conta" />
+                        <SelectValue placeholder="Selecione uma conta">
+                          {(value) => {
+                            if (!value) {
+                              return "Selecione uma conta"
+                            }
+
+                            return accountNameById.get(String(value)) ?? "Conta"
+                          }}
+                        </SelectValue>
                       </SelectTrigger>
                       <SelectContent>
                         {accounts.map((account) => (
@@ -663,14 +748,31 @@ export default function TransactionsPage() {
                       value={
                         field.value === null
                           ? noCategoryFormValue
-                          : (field.value ?? undefined)
+                          : (field.value ?? null)
                       }
                       onValueChange={(value) => {
+                        if (value === null) {
+                          field.onChange(undefined)
+                          return
+                        }
+
                         field.onChange(value === noCategoryFormValue ? null : value)
                       }}
                     >
                       <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Selecione uma categoria" />
+                        <SelectValue placeholder="Selecione uma categoria">
+                          {(value) => {
+                            if (!value) {
+                              return "Selecione uma categoria"
+                            }
+
+                            if (value === noCategoryFormValue) {
+                              return "Sem categoria"
+                            }
+
+                            return categoryNameById.get(String(value)) ?? "Categoria"
+                          }}
+                        </SelectValue>
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value={noCategoryFormValue}>Sem categoria</SelectItem>
@@ -717,7 +819,15 @@ export default function TransactionsPage() {
                       }
                     >
                       <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Selecione o tipo" />
+                        <SelectValue placeholder="Selecione o tipo">
+                          {(value) => {
+                            if (!value) {
+                              return "Selecione o tipo"
+                            }
+
+                            return value === "1" ? "Receita" : "Despesa"
+                          }}
+                        </SelectValue>
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="1">Receita</SelectItem>

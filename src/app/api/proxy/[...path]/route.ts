@@ -54,8 +54,12 @@ async function proxyRequest(request: Request, context: RouteContext) {
     const contentType = response.headers["content-type"]
     const setCookie = response.headers["set-cookie"]
 
-    if (contentType) {
+    if (typeof contentType === "string") {
       responseHeaders.set("content-type", contentType)
+    }
+
+    if (typeof setCookie === "string") {
+      responseHeaders.append("set-cookie", setCookie)
     }
 
     if (Array.isArray(setCookie)) {

@@ -33,6 +33,15 @@ apiClient.interceptors.response.use(
     const originalRequest = error.config as typeof error.config & {
       _retry?: boolean
     }
+    const requestUrl = String(originalRequest?.url ?? "")
+    const isAuthEndpoint =
+      requestUrl.includes("/api/proxy/auth/login") ||
+      requestUrl.includes("/api/proxy/auth/register") ||
+      requestUrl.includes("/api/proxy/auth/refresh")
+
+    if (isAuthEndpoint) {
+      return Promise.reject(error)
+    }
 
     if (error.response?.status === 401 && !originalRequest._retry) {
       if (isRefreshing) {

@@ -5,6 +5,7 @@ import { AxiosError } from "axios"
 import { format } from "date-fns"
 import { toast } from "sonner"
 import { createAccount, getAccounts } from "@/api/accounts"
+import DataState from "@/components/shared/DataState"
 import NameForm, { type NameFormSubmitError } from "@/components/shared/NameForm"
 import { Button } from "@/components/ui/button"
 import {
@@ -88,6 +89,7 @@ export default function AccountsPage() {
   }, [workspaceSlug])
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsLoading(true)
     void loadAccounts()
   }, [loadAccounts])
@@ -117,7 +119,9 @@ export default function AccountsPage() {
       <Card>
         <CardHeader>
           <CardTitle>Contas</CardTitle>
-          <CardDescription>Gerencie as contas do seu workspace</CardDescription>
+          <CardDescription>
+            Gerencie as contas do seu workspace com uma estrutura clara e escaneável.
+          </CardDescription>
           <CardAction>
             <Button onClick={() => setIsCreateDialogOpen(true)} disabled={!hasWorkspace}>
               Nova conta
@@ -125,22 +129,39 @@ export default function AccountsPage() {
           </CardAction>
         </CardHeader>
 
-        <CardContent>
+        <CardContent className="space-y-4">
           {isLoading && (
-            <p className="text-sm text-muted-foreground">Carregando contas...</p>
+            <DataState
+              variant="loading"
+              title="Carregando contas"
+              description="Buscando as contas cadastradas no workspace."
+            />
           )}
 
           {!isLoading && listError && (
-            <div className="flex items-center gap-3">
-              <p className="text-sm font-medium text-destructive">{listError}</p>
-              <Button variant="outline" size="sm" onClick={() => void loadAccounts()}>
-                Tentar novamente
-              </Button>
-            </div>
+            <DataState
+              variant="error"
+              title="Falha ao carregar contas"
+              description={listError}
+              action={
+                <Button variant="outline" size="sm" onClick={() => void loadAccounts()}>
+                  Tentar novamente
+                </Button>
+              }
+            />
           )}
 
           {!isLoading && !listError && accounts.length === 0 && (
-            <p className="text-sm text-muted-foreground">Nenhuma conta cadastrada.</p>
+            <DataState
+              variant="empty"
+              title="Nenhuma conta cadastrada"
+              description="Crie sua primeira conta para começar a organizar os lançamentos."
+              action={
+                <Button onClick={() => setIsCreateDialogOpen(true)} disabled={!hasWorkspace}>
+                  Criar conta
+                </Button>
+              }
+            />
           )}
 
           {!isLoading && !listError && accounts.length > 0 && (
@@ -154,8 +175,10 @@ export default function AccountsPage() {
               <TableBody>
                 {accounts.map((account) => (
                   <TableRow key={account.id}>
-                    <TableCell>{account.name}</TableCell>
-                    <TableCell>{format(new Date(account.createdAt), "dd/MM/yyyy HH:mm")}</TableCell>
+                    <TableCell className="font-medium">{account.name}</TableCell>
+                    <TableCell className="font-mono text-xs sm:text-sm">
+                      {format(new Date(account.createdAt), "dd/MM/yyyy HH:mm")}
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
